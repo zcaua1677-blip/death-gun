@@ -2,171 +2,154 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEATH GUN 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEATH GUN 3D - FIX</title>
 <style>
-  body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:white}
-  #hud{position:fixed;top:10px;left:10px;z-index:10;font-size:22px;background:rgba(0,0,0,.6);padding:10px 15px;border-radius:10px}
-  #mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:30px;z-index:10;pointer-events:none}
-  #start{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-  #start h1{font-size:42px;margin:0;color:#ff3333}
-  #start p{font-size:18px}
-  button{padding:15px 30px;font-size:22px;background:#ff3333;color:white;border:none;border-radius:12px;cursor:pointer}
-  #arma{position:fixed;bottom:0;right:20px;font-size:90px;z-index:10;pointer-events:none;transform:rotate(-10deg)}
+  *{margin:0;padding:0;box-sizing:border-box;touch-action:none}
+  body{overflow:hidden;background:#000;font-family:Arial;color:white}
+  canvas{position:fixed;top:0;left:0;width:100vw!important;height:100vh!important;display:block}
+  #hud{position:fixed;top:10px;left:10px;z-index:10;font-size:16px;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:10px}
+  #mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;z-index:10;pointer-events:none;text-shadow:0 0 5px black}
+  #start{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+  #start h1{font-size:36px;color:#ff3333}
+  button{padding:14px 28px;font-size:20px;background:#ff3333;color:white;border:none;border-radius:12px;margin-top:15px}
+  #joy{position:fixed;bottom:25px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.2);border:2px solid white;border-radius:50%;z-index:20;display:none}
+  #joyBtn{position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:35px;left:35px}
+  #atirar{position:fixed;bottom:35px;right:25px;width:90px;height:90px;background:#ff3333;border:3px solid white;border-radius:50%;z-index:20;display:none;font-size:35px;align-items:center;justify-content:center}
+  #pular{position:fixed;bottom:140px;right:30px;width:60px;height:60px;background:rgba(255,255,255,.3);border:2px solid white;border-radius:50%;z-index:20;display:none;align-items:center;justify-content:center;font-size:25px}
 </style>
 </head>
 <body>
-<div id="hud">🎯 Pontos: <span id="pontos">0</span> | ❤️ Vida: <span id="vida">100</span> | 🕹️ Inimigos: <span id="restam">0</span></div>
+<div id="hud">🎯 <span id="pontos">0</span> | ❤️ <span id="vida">100</span> | 👾 <span id="restam">12</span></div>
 <div id="mira">+</div>
-<div id="arma">🔫</div>
 
 <div id="start">
   <h1>DEATH GUN 3D</h1>
-  <p>Clique para jogar<br><br>
-  <b>W A S D</b> = Andar<br>
-  <b>MOUSE</b> = Olhar<br>
-  <b>CLIQUE</b> = Atirar<br>
-  <b>SHIFT</b> = Correr</p>
+  <p style="margin:12px 0;line-height:1.5">No CELULAR:<br>🕹️ Joystick esquerdo = Andar<br>👆 Arrastar lado direito = Olhar<br>🔴 Botão vermelho = Atirar<br><br>No PC: W A S D + Mouse + Clique</p>
   <button onclick="iniciar()">▶ JOGAR</button>
 </div>
 
+<div id="joy"><div id="joyBtn"></div></div>
+<div id="atirar">🔴</div>
+<div id="pular">⬆️</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene, camera, renderer, pontos=0, vida=100;
-let inimigos=[], balas=[], teclas={};
-let yaw=0, pitch=0, jogando=false;
+let scene,camera,renderer,pontos=0,vida=100;
+let inimigos=[],teclas={},jogando=false;
+let yaw=0,pitch=0,joyX=0,joyY=0;
+let touchLookId=null,lastX=0,lastY=0,joyId=null;
 
 function iniciar(){
   document.getElementById('start').style.display='none';
-  document.body.requestPointerLock();
+  document.getElementById('joy').style.display='block';
+  document.getElementById('atirar').style.display='flex';
+  document.getElementById('pular').style.display='flex';
   jogando=true;
   criarMapa();
   loop();
 }
-
 function criarMapa(){
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 10, 80);
-  camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
-  camera.position.set(0, 1.7, 10);
-  renderer = new THREE.WebGLRenderer();
-  renderer.setSize(innerWidth, innerHeight);
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x87ceeb);
+  scene.fog=new THREE.Fog(0x87ceeb,10,90);
+  camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+  camera.position.set(0,1.7,10);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
   document.body.appendChild(renderer.domElement);
-
-  // Luz
-  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  let sol = new THREE.DirectionalLight(0xffffff, 0.8);
-  sol.position.set(10,20,10);
-  scene.add(sol);
-
-  // Chão
-  let chao = new THREE.Mesh(new THREE.PlaneGeometry(100,100), new THREE.MeshLambertMaterial({color:0x3a7d44}));
-  chao.rotation.x = -Math.PI/2;
-  scene.add(chao);
-
-  // Caixas / Prédios
+  scene.add(new THREE.AmbientLight(0xffffff,0.9));
+  let sol=new THREE.DirectionalLight(0xffffff,0.7); sol.position.set(10,20,10); scene.add(sol);
+  let chao=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshLambertMaterial({color:0x3a7d44}));
+  chao.rotation.x=-Math.PI/2; scene.add(chao);
   for(let i=0;i<25;i++){
-    let h = Math.random()*4+1;
-    let caixa = new THREE.Mesh(new THREE.BoxGeometry(3,h,3), new THREE.MeshLambertMaterial({color: Math.random()*0xffffff}));
-    caixa.position.set((Math.random()-0.5)*70, h/2, (Math.random()-0.5)*70);
-    scene.add(caixa);
+    let h=Math.random()*4+1;
+    let caixa=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshLambertMaterial({color:Math.random()*0xffffff}));
+    caixa.position.set((Math.random()-0.5)*70,h/2,(Math.random()-0.5)*70); scene.add(caixa);
   }
-
-  // Inimigos - Robôs cubos
   for(let i=0;i<12;i++){
-    let robo = new THREE.Group();
-    let corpo = new THREE.Mesh(new THREE.BoxGeometry(1,1.5,1), new THREE.MeshLambertMaterial({color:0xff0000}));
-    let cabeca = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7), new THREE.MeshLambertMaterial({color:0x222222}));
-    cabeca.position.y=1.1;
-    robo.add(corpo); robo.add(cabeca);
-    robo.position.set((Math.random()-0.5)*60, 0.75, (Math.random()-0.5)*60);
-    robo.userData.vida=3;
-    scene.add(robo);
-    inimigos.push(robo);
+    let robo=new THREE.Group();
+    let corpo=new THREE.Mesh(new THREE.BoxGeometry(1,1.5,1),new THREE.MeshLambertMaterial({color:0xff0000}));
+    let cab=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:0x222222}));
+    cab.position.y=1.1; robo.add(corpo); robo.add(cab);
+    robo.position.set((Math.random()-0.5)*60,0.75,(Math.random()-0.5)*60);
+    robo.userData.vida=2; scene.add(robo); inimigos.push(robo);
   }
-  document.getElementById('restam').innerText = inimigos.length;
+  document.getElementById('restam').innerText=inimigos.length;
 }
+window.addEventListener('resize',()=>{ if(renderer){renderer.setSize(window.innerWidth,window.innerHeight); camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();}});
 
-document.addEventListener('mousemove', e=>{
+// PC
+document.addEventListener('mousemove',e=>{ if(!jogando||!document.pointerLockElement) return; yaw-=e.movementX*0.002; pitch-=e.movementY*0.002; pitch=Math.max(-1.2,Math.min(1.2,pitch)); camera.rotation.set(pitch,yaw,0);});
+document.addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=1);
+document.addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=null);
+document.addEventListener('click',e=>{ if(e.target.closest('#atirar')||e.target.closest('#joy')||e.target.closest('button')) return; if(jogando && window.innerWidth>700) atirar(); });
+
+// CELULAR - Joystick
+let joy=document.getElementById('joy'), joyBtn=document.getElementById('joyBtn');
+joy.addEventListener('touchstart',e=>{ joyId=e.changedTouches[0].identifier; moverJoy(e); },{passive:false});
+joy.addEventListener('touchmove',e=>{ e.preventDefault(); moverJoy(e); },{passive:false});
+joy.addEventListener('touchend',()=>{ joyX=0; joyY=0; joyBtn.style.top='35px'; joyBtn.style.left='35px'; });
+function moverJoy(e){
+  let t=[...e.changedTouches].find(x=>x.identifier===joyId); if(!t) return;
+  let r=joy.getBoundingClientRect();
+  let dx=t.clientX-(r.left+60), dy=t.clientY-(r.top+60);
+  dx=Math.max(-35,Math.min(35,dx)); dy=Math.max(-35,Math.min(35,dy));
+  joyBtn.style.left=(35+dx)+'px'; joyBtn.style.top=(35+dy)+'px';
+  joyX=dx/35; joyY=dy/35;
+}
+// CELULAR - Olhar arrastando
+document.addEventListener('touchstart',e=>{
+  let t=e.changedTouches[0];
+  if(t.clientX>window.innerWidth/2 && !e.target.closest('#atirar') && !e.target.closest('#joy') && !e.target.closest('#pular')){
+    touchLookId=t.identifier; lastX=t.clientX; lastY=t.clientY;
+  }
+},{passive:false});
+document.addEventListener('touchmove',e=>{
+  let t=[...e.changedTouches].find(x=>x.identifier===touchLookId); if(!t) return;
+  yaw-=(t.clientX-lastX)*0.005; pitch-=(t.clientY-lastY)*0.005;
+  pitch=Math.max(-1.2,Math.min(1.2,pitch));
+  if(camera) camera.rotation.set(pitch,yaw,0);
+  lastX=t.clientX; lastY=t.clientY;
+},{passive:false});
+document.getElementById('atirar').addEventListener('touchstart',e=>{ e.preventDefault(); atirar(); });
+document.getElementById('pular').addEventListener('touchstart',e=>{ e.preventDefault(); if(camera) camera.position.y=3; setTimeout(()=>{if(camera) camera.position.y=1.7},250); });
+
+function atirar(){
   if(!jogando) return;
-  yaw -= e.movementX * 0.002;
-  pitch -= e.movementY * 0.002;
-  pitch = Math.max(-1.2, Math.min(1.2, pitch));
-  camera.rotation.set(pitch, yaw, 0);
-});
-
-document.addEventListener('keydown', e=> teclas[e.key.toLowerCase()]='1');
-document.addEventListener('keyup', e=> teclas[e.key.toLowerCase()]=null);
-
-document.addEventListener('click', ()=>{
-  if(!jogando) return;
-  // Tiro
-  let ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(0,0), camera);
-  let hits = ray.intersectObjects(inimigos, true);
+  let ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  let hits=ray.intersectObjects(inimigos,true);
   if(hits.length>0){
-    let alvo = hits[0].object;
-    // Acha o grupo pai
-    while(alvo.parent && alvo.parent.type!=='Scene') alvo = alvo.parent;
-    let grupo = alvo;
-    grupo.userData.vida--;
-    grupo.position.y += 0.3;
-    // Efeito de dano
-    grupo.children[0].material.color.set(0xffff00);
-    setTimeout(()=>{ if(grupo.children[0]) grupo.children[0].material.color.set(0xff0000) },100);
-    if(grupo.userData.vida<=0){
-      scene.remove(grupo);
-      inimigos = inimigos.filter(x=>x!==grupo);
-      pontos += 100;
-      document.getElementById('pontos').innerText = pontos;
-      document.getElementById('restam').innerText = inimigos.length;
-      if(inimigos.length===0){
-        alert('VOCÊ VENCEU! '+pontos+' pontos! Recarrega a página pra jogar de novo!');
-        jogando=false;
-      }
+    let alvo=hits[0].object; while(alvo.parent && alvo.parent.type!=='Scene') alvo=alvo.parent;
+    alvo.userData.vida--;
+    if(alvo.userData.vida<=0){
+      scene.remove(alvo); inimigos=inimigos.filter(x=>x!==alvo);
+      pontos+=100; document.getElementById('pontos').innerText=pontos;
+      document.getElementById('restam').innerText=inimigos.length;
+      if(inimigos.length===0){ alert('VOCÊ VENCEU! '+pontos+' pts!'); jogando=false; location.reload(); }
     }
   }
-});
-
+}
 function loop(){
   requestAnimationFrame(loop);
   if(!jogando) return;
-  let vel = teclas['shift'] ? 0.18 : 0.09;
-  let dir = new THREE.Vector3();
-  if(teclas['w']) dir.z -= 1;
-  if(teclas['s']) dir.z += 1;
-  if(teclas['a']) dir.x -= 1;
-  if(teclas['d']) dir.x += 1;
-  dir.normalize();
-  // Move na direção que está olhando
-  let frente = new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
-  frente.y=0; frente.normalize();
-  let lado = new THREE.Vector3(1,0,0).applyEuler(camera.rotation);
-  lado.y=0; lado.normalize();
-  camera.position.addScaledVector(frente, dir.z * vel);
-  camera.position.addScaledVector(lado, dir.x * vel);
-  camera.position.x = Math.max(-48, Math.min(48, camera.position.x));
-  camera.position.z = Math.max(-48, Math.min(48, camera.position.z));
-
-  // Inimigos andam até você
+  let vel=0.12;
+  let mx=0,mz=0;
+  if(teclas['w']) mz-=1; if(teclas['s']) mz+=1; if(teclas['a']) mx-=1; if(teclas['d']) mx+=1;
+  mx+=joyX; mz+=joyY;
+  let frente=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation); frente.y=0; frente.normalize();
+  let lado=new THREE.Vector3(1,0,0).applyEuler(camera.rotation); lado.y=0; lado.normalize();
+  camera.position.addScaledVector(frente,-mz*vel);
+  camera.position.addScaledVector(lado,mx*vel);
+  camera.position.x=Math.max(-48,Math.min(48,camera.position.x));
+  camera.position.z=Math.max(-48,Math.min(48,camera.position.z));
   inimigos.forEach(r=>{
-    let d = new THREE.Vector3().subVectors(camera.position, r.position);
-    d.y=0;
-    if(d.length()>1.5){
-      d.normalize();
-      r.position.addScaledVector(d, 0.02);
-      r.lookAt(camera.position.x, r.position.y, camera.position.z);
-    } else {
-      vida -= 0.2;
-      document.getElementById('vida').innerText = Math.floor(vida);
-      if(vida<=0){
-        alert('VOCÊ MORREU! Fez '+pontos+' pontos. Recarrega pra tentar de novo!');
-        jogando=false;
-      }
-    }
+    let d=new THREE.Vector3().subVectors(camera.position,r.position); d.y=0;
+    if(d.length()>1.6){ d.normalize(); r.position.addScaledVector(d,0.02); r.lookAt(camera.position.x,r.position.y,camera.position.z); }
+    else { vida-=0.15; document.getElementById('vida').innerText=Math.floor(vida); if(vida<=0){ alert('VOCÊ MORREU! '+pontos+' pts'); jogando=false; location.reload(); } }
   });
-  renderer.render(scene, camera);
+  renderer.render(scene,camera);
 }
 </script>
 </body>
