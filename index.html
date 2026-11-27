@@ -3,60 +3,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DEATH GUN 3D V4 FINAL</title>
+<title>DEATH GUN V5 DEFINITIVA</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
-  body{overflow:hidden;background:#000;font-family:Arial;color:white}
-  canvas{position:fixed;top:0;left:0;width:100vw!important;height:100vh!important;display:block}
-  #hud{position:fixed;top:10px;left:10px;z-index:10;font-size:15px;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:10px;line-height:1.4;display:none}
-  #vidaBar{width:120px;height:10px;background:#333;border-radius:5px;overflow:hidden;margin-top:4px}
-  #vidaFill{height:100%;background:#2ecc71;width:100%;transition:width .2s}
-  #mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;display:none}
-  #mira::before,#mira::after{content:'';position:absolute;background:white;box-shadow:0 0 3px black}
-  #mira::before{width:18px;height:2px;left:-9px;top:0}
-  #mira::after{width:2px;height:18px;left:0;top:-9px}
-  #dano{position:fixed;inset:0;border:8px solid red;opacity:0;pointer-events:none;z-index:15;transition:opacity .2s}
-  #start{position:fixed;inset:0;background:linear-gradient(180deg,#1a1a2e,#16213e);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
-  #start h1{font-size:36px;color:#ff3333;text-shadow:0 0 20px red}
-  #btnJogar{padding:16px 35px;font-size:22px;background:#ff3333;color:white;border:none;border-radius:12px;margin-top:15px;cursor:pointer}
-  #btnJogar:active{background:#aa0000;transform:scale(0.95)}
-  #joy{position:fixed;bottom:30px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.5);border-radius:50%;z-index:20;display:none}
-  #joyBtn{position:absolute;width:50px;height:50px;background:rgba(255,255,255,.9);border-radius:50%;top:35px;left:35px;box-shadow:0 0 10px black}
-  #atirar{position:fixed;bottom:40px;right:25px;width:85px;height:85px;background:#ff2222;border:3px solid white;border-radius:50%;z-index:20;display:none;font-size:32px;align-items:center;justify-content:center;box-shadow:0 0 15px red}
-  #kill{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(255,0,0,.85);padding:6px 14px;border-radius:20px;font-size:14px;z-index:15;display:none}
-  #erro{color:yellow;font-size:13px;margin-top:10px;display:none}
+*{margin:0;padding:0;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+body{overflow:hidden;background:#000;font-family:Arial;color:white}
+canvas{position:fixed;top:0;left:0;width:100vw!important;height:100vh!important;display:block;z-index:1}
+#hud{position:fixed;top:10px;left:10px;z-index:10;font-size:15px;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:10px;display:none;line-height:1.4}
+#vidaBar{width:120px;height:10px;background:#333;border-radius:5px;overflow:hidden;margin-top:4px}
+#vidaFill{height:100%;background:#2ecc71;width:100%}
+#mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;display:none}
+#mira::before,#mira::after{content:'';position:absolute;background:white;box-shadow:0 0 3px black}
+#mira::before{width:18px;height:2px;left:-9px;top:0}
+#mira::after{width:2px;height:18px;left:0;top:-9px}
+#dano{position:fixed;inset:0;border:10px solid red;opacity:0;pointer-events:none;z-index:15}
+#start{position:fixed;inset:0;background:linear-gradient(180deg,#1a1a2e,#16213e);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+#start h1{font-size:36px;color:#ff3333;text-shadow:0 0 20px red}
+#btnJogar{padding:18px 40px;font-size:24px;background:#ff3333;color:white;border:none;border-radius:12px;margin-top:16px}
+#btnJogar:active{background:#aa0000;transform:scale(0.95)}
+#joy{position:fixed;bottom:30px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.6);border-radius:50%;z-index:20;display:none}
+#joyBtn{position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:35px;left:35px}
+#atirar{position:fixed;bottom:40px;right:25px;width:85px;height:85px;background:#ff2222;border:3px solid white;border-radius:50%;z-index:20;display:none;font-size:32px;align-items:center;justify-content:center;box-shadow:0 0 15px red}
+#kill{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:rgba(255,0,0,.85);padding:6px 14px;border-radius:20px;font-size:14px;z-index:15;display:none}
+#status{font-size:13px;color:#ffff99;margin-top:10px;min-height:18px}
 </style>
 </head>
 <body>
-<div id="hud">🎯 Pontos: <span id="pontos">0</span> | 👾 <span id="restam">10</span><div id="vidaBar"><div id="vidaFill"></div></div>❤️ <span id="vida">100</span></div>
+<div id="hud">🎯 <span id="pontos">0</span> | 👾 <span id="restam">10</span><div id="vidaBar"><div id="vidaFill"></div></div>❤️ <span id="vida">100</span></div>
 <div id="mira"></div>
 <div id="dano"></div>
 <div id="kill">+100 ELIMINADO!</div>
 <div id="start">
-  <h1>DEATH GUN 3D</h1>
-  <p style="color:#aaa;margin:8px">V4 FINAL - REALISTA + ARRUMADA</p>
-  <p style="line-height:1.6">🕹️ Esquerda = Andar<br>👆 Direita = Mira<br>🔴 Botão = Atirar</p>
-  <button id="btnJogar">▶ JOGAR</button>
-  <p id="status" style="font-size:13px;color:#aaa;margin-top:10px"></p>
-  <p id="erro"></p>
+<h1>DEATH GUN 3D</h1>
+<p style="color:#aaa;margin:8px">V5 DEFINITIVA - TUDO RESOLVIDO</p>
+<p style="line-height:1.6">🕹️ Esquerda = Andar<br>👆 Direita = Mira<br>🔴 Botão = Atirar</p>
+<button id="btnJogar">▶ JOGAR</button>
+<p id="status">Pronto pra jogar!</p>
 </div>
 <div id="joy"><div id="joyBtn"></div></div>
 <div id="atirar">🔥</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// === BOTÃO CORRIGIDO V5 ===
-let jaIniciou=false;
+// ===== CARREGA THREE.JS COM RETRY - SE FALHAR, TENTA DE NOVO =====
+function carregarThree(cb){
+  if(window.THREE){ cb(); return; }
+  let s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+  s.onload=()=>cb();
+  s.onerror=()=>{
+    document.getElementById('status').innerText='Internet lenta, tentando de novo...';
+    setTimeout(()=>carregarThree(cb),1500);
+  };
+  document.head.appendChild(s);
+}
+carregarThree(()=>{ document.getElementById('status').innerText='Pronto pra jogar!'; window.threePronto=true; });
+</script>
+
+<script>
+let scene,camera,renderer,pontos=0,vida=100,arma,flash;
+let inimigos=[],teclas={},jogando=false,yaw=0,pitch=0,joyX=0,joyY=0,lookId=null,lastX=0,lastY=0,joyId=null,tempo=0,jaIniciou=false;
+let audioCtx=null;
+function som(freq1,freq2,dur,tipo){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=tipo||'square'; o.frequency.setValueAtTime(freq1,audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(freq2,audioCtx.currentTime+dur);
+    g.gain.setValueAtTime(0.25,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+
+// ===== BOTÃO QUE FUNCIONA SEMPRE =====
 function iniciar(){
-  if(jaIniciou) return; jaIniciou=true;
-  document.getElementById('status').innerText='Carregando mapa...';
+  if(jaIniciou) return;
+  if(!window.threePronto){
+    document.getElementById('status').innerText='Ainda carregando... espera 2 seg e clica de novo!';
+    return;
+  }
+  jaIniciou=true;
+  document.getElementById('status').innerText='Entrando no jogo...';
+  // Esconde menu ANTES de criar o mapa, pra não travar
+  document.getElementById('start').style.display='none';
+  document.getElementById('hud').style.display='block';
+  document.getElementById('mira').style.display='block';
+  document.getElementById('joy').style.display='block';
+  document.getElementById('atirar').style.display='flex';
   setTimeout(()=>{
-    try{
-      document.getElementById('start').style.display='none';
-      document.getElementById('hud').style.display='block';
-      document.getElementById('mira').style.display='block';
-      document.getElementById('joy').style.display='block';
-      document.getElementById('atirar').style.display='flex';
-      jogando=true; criarMapa(); loop();
-    }catch(e){
-      let er
+    try{ jogando=true; criarMapa(); loop(); }
+    catch(e){ alert('Erro ao iniciar: '+e.message); document.getElementById('start').style.display='flex'; jaIniciou=false; }
+  },50);
+}
+let btn=document.getElementById('btnJogar');
+btn.addEventListener('click',iniciar);
+btn.addEventListener('touchend',function(e){ e.preventDefault(); iniciar(); },{passive:false});
+
+function texturaChao(){
+  let c=document.createElement('canvas'); c.width=c.height=256;
+  let x=c.getContext('2d'); x.fillStyle='#4a4a4a'; x.fillRect(0,0,256,256);
+  x.fillStyle='#555'; for(let i=0;i<400;i++) x.fillRect(Math.random()*256,Math.random()*256,2,2);
+  x.strokeStyle='#333'; x.lineWidth=4; x.strokeRect(0,0,256,256);
+  let t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(20,20); return t;
+}
+function criarMapa(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x87ceeb);
+  scene.fog=new THREE.Fog(0x87ceeb,15,90);
+  camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+  camera.position.set(0,1.7,10); camera.rotation.order='YXZ'; scene.add(camera);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff,0.6));
+  let sol=new THREE.DirectionalLight(0xfff2cc,1.1); sol.position.set(20,30,10); sol.castShadow=true;
+  sol.shadow.mapSize.set(2048,2048); sol.shadow.camera.left=-50; sol.shadow.camera.right=50; sol.shadow.camera.top=50; sol.shadow.camera.bottom=-50;
+  scene.add(sol);
+  let chao=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshLambertMaterial({map:texturaChao()}));
+  chao.rotation.x=-Math.PI/2; chao.receiveShadow=true; scene.add(chao);
+  for(let i=0;i<18;i++){
+    let h=Math.random()*8+3,w=Math.random()*3+3;
+    let p=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(0.6,0.1,0.35+Math.random()*0.25)}));
+    p.position.set((Math.random()-0.5)*75,h/2,(Math.random()-0.5)*75); p.castShadow=true; p.receiveShadow=true; scene.add(p);
+  }
+  for(let i=0;i<12;i++){
+    let cx=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.2,1.5),new THREE.MeshLambertMaterial({color:0x8B4513}));
+    cx.position.set((Math.random()-0.5)*60,0.6,(Math.random()-0.5)*60); cx.castShadow=true; scene.add(cx);
+  }
+  for(let i=0;i<10;i++){
+    let tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,2),new THREE.MeshLambertMaterial({color:0x6b4226}));
+    let copa=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,8),new THREE.MeshLambertMaterial({color:0x228B22}));
+    let x=(Math.random()-0.5)*70,z=(Math.random()-0.5)*70;
+    tronco.position.set(x,1,z); copa.position.set(x,3,z); tronco.castShadow=true; copa.castShadow=true; scene.add(tronco); scene.add(copa);
+  }
+  // ARMA RIFLE REALISTA
+  arma=new THREE.Group();
+  let corpo=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.13,0.5),new THREE.MeshLambertMaterial({color:0x1a1a1a})); corpo.position.z=-0.1;
+  let cano=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.35,8),new THREE.MeshLambertMaterial({color:0x444444})); cano.rotation.x=Math.PI/2; cano.position.set(0,0.05,-0.5);
+  let coronha=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.12,0.18),new THREE.MeshLambertMaterial({color:0x1a1a1a})); coronha.position.set(0,-0.02,0.22);
+  let pente=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.15,0.08),new THREE.MeshLambertMaterial({color:0x444444})); pente.position.set(0,-0.13,-0.05);
+  let mira1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.05,0.02),new THREE.MeshLambertMaterial({color:0x111111})); mira1.position.set(0,0.1,-0.25);
+  let mao=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.12),new THREE.MeshLambertMaterial({color:0xd9a066})); mao.position.set(0,-0.09,-0.15);
+  flash=new THREE.Mesh(new THREE.SphereGeometry(0.08,6,6),new THREE.MeshBasicMaterial({color:0xffff00})); flash.position.set(0,0.05,-0.7); flash.visible=false;
+  arma.add(corpo,cano,coronha,pente,mira1,mao,flash); arma.position.set(0.3,-0.3,-0.55); camera.add(arma);
+  // SOLDADOS
+  for(let i=0;i<10;i++){
+    let r=new THREE.Group();
+    let cab=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.55,0.55),new THREE.MeshLambertMaterial({color:0xd9a066})); cab.position.y=1.85;
+    let cap=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x333333})); cap.position.y=1.95;
+    let tron=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.9,0.45),new THREE.MeshLambertMaterial({color:0x2d5016})); tron.position.y=1.1;
+    let col=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.6,0.5),new THREE.MeshLambertMaterial({color:0x111111})); col.position.y=1.15;
+    let bE=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.7,0.2),new THREE.MeshLambertMaterial({color:0x2d5016})); bE.position.set(-0.55,1.1,0);
+    let bD=bE.clone(); bD.position.x=0.55;
+    let pE=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.6,0.28),new THREE.MeshLambertMaterial({color:0x222222})); pE.position.set(-0.2,0.3,0);
+    let pD=pE.clone(); pD.position.x=0.2;
+    r.add(cab,cap,tron,col,bE,bD,pE,pD); r.traverse(o=>{if(o.isMesh) o.castShadow=true;});
+    r.position.set((Math.random()-0.5)*60,0,(Math.random()-0.5)*60); r.userData.vida=3; scene.add(r); inimigos.push(r);
+  }
+  document.getElementById('restam').innerText=inimigos.length;
+}
+document.addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=1);
+document.addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=null);
+let joy=document.getElementById('joy'),joyBtn=document.getElementById('joyBtn');
+joy.addEventListener('touchstart',e=>{ e.preventDefault(); joyId=e.changedTouches[0].identifier; moverJoy(e); },{passive:false});
+joy.addEventListener('touchmove',e=>{ e.preventDefault(); moverJoy(e); },{passive:false});
+joy.addEventListener('touchend',()=>{ joyX=0; joyY=0; joyBtn.style.top='35px'; joyBtn.style.left='35px'; joyId=null; });
+function moverJoy(e){
+  let t=[...e.changedTouches].find(x=>x.identifier===joyId); if(!t) return;
+  let r=joy.getBoundingClientRect(); let dx=t.clientX-(r.left+60), dy=t.clientY-(r.top+60);
+  dx=Math.max(-35,Math.min(35,dx)); dy=Math.max(-35,Math.min(35,dy));
+  joyBtn.style.left=(35+dx)+'px'; joyBtn.style.top=(35+dy)+'px'; joyX=dx/35; joyY=dy/35;
+}
+document.addEventListener('touchstart',e=>{ for(let t of e.changedTouches){ if(t.clientX>innerWidth*0.4 && lookId===null && t.target.id!=='atirar' && t.target.id!=='btnJogar'){ lookId=t.identifier; lastX=t.clientX; lastY=t.clientY; } } },{passive:true});
+document.addEventListener('touchmove',e=>{ for(let t of e.changedTouches){ if(t.identifier===lookId){ e.preventDefault(); yaw-=(t.clientX-lastX)*0.004; pitch-=(t.clientY-lastY)*0.004; pitch=Math.max(-1.2,Math.min(1.2,pitch)); lastX=t.clientX; lastY=t.clientY; } } },{passive:false});
+document.addEventListener('touchend',e=>{ for(let t of e.changedTouches){ if(t.identifier===lookId) lookId=null; } });
+document.getElementById('atirar').addEventListener('touchstart',e=>{ e.preventDefault(); atirar(); },{passive:false});
+document.addEventListener('click',e=>{ if(jogando && e.target.id!=='atirar' && e.target.id!=='btnJogar' && window.innerWidth>700) atirar(); });
+function atirar(){
+  if(!jogando) return; som(150,40,0.15,'square');
+  if(arma){ arma.position.z=-0.4; flash.visible=true; setTimeout(()=>{ if(arma) arma.position.z=-0.55; flash.visible=false; },70); }
+  let ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  let hits=ray.intersectObjects(inimigos,true);
+  if(hits.length>0){
+    som(800,200,0.1,'sine');
+    let alvo=hits[0].object; while(alvo.parent && alvo.parent.type!=='Scene') alvo=alvo.parent;
+    alvo.userData.vida--;
+    if(alvo.userData.vida<=0){
+      scene.remove(alvo); inimigos=inimigos.filter(x=>x!==alvo);
+      pontos+=100; document.getElementById('pontos').innerText=pontos;
+      document.getElementById('restam').innerText=inimigos.length;
+      let k=document.getElementById('kill'); k.style.display='block'; setTimeout(()=>k.style.display='none',800);
+      if(inimigos.length===0){ alert('VOCÊ VENCEU! '+pontos+' pts!'); location.reload(); }
+    }
+  }
+}
+function loop(){
+  requestAnimationFrame(loop); if(!jogando) return; tempo+=0.1;
+  camera.rotation.set(pitch,yaw,0);
+  if(arma){
+    let andando=Math.abs(joyX)>0.1||Math.abs(joyY)>0.1||teclas['w']||teclas['a']||teclas['s']||teclas['d'];
+    if(andando){ arma.position.y=-0.3+Math.sin(tempo*2)*0.012; arma.position.x=0.3+Math.cos(tempo*2)*0.008; }
+    else { arma.position.y=-0.3; arma.position.x=0.3; }
+  }
+  let mx=0,mz=0; if(teclas['w']) mz-=1; if(teclas['s']) mz+=1; if(teclas['a']) mx-=1; if(teclas['d']) mx+=1; mx+=joyX; mz+=joyY;
+  let frente=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(0,yaw,0));
+  let lado=new THREE.Vector3(1,0,0).applyEuler(new THREE.Euler(0,yaw,0));
+  camera.position.addScaledVector(frente,-mz*0.12); camera.position.addScaledVector(lado,mx*0.12);
+  camera.position.x=Math.max(-48,Math.min(48,camera.position.x)); camera.position.z=Math.max(-48,Math.min(48,camera.position.z));
+  inimigos.forEach((r,idx)=>{
+    let d=new THREE.Vector3().subVectors(camera.position,r.position); d.y=0;
+    if(d.length()>1.6){ d.normalize(); r.position.addScaledVector(d,0.025); r.lookAt(camera.position.x,r.position.y,camera.position.z); r.children.forEach((c,i)=>{ if(i>=6) c.rotation.x=Math.sin(tempo*5+idx)*0.4; }); }
+    else { vida-=0.15; document.getElementById('vida').innerText=Math.floor(vida); document.getElementById('vidaFill').style.width=vida+'%'; document.getElementById('dano').style.opacity=0.4; setTimeout(()=>document.getElementById('dano').style.opacity=0,150); if(vida<=0){ alert('VOCÊ MORREU! '+pontos+' pts'); location.reload(); } }
+  });
+  renderer.render(scene,camera);
+}
+</script>
+</body>
+</html>
