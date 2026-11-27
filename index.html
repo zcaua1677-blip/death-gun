@@ -3,72 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DEATH GUN 3D - FIX</title>
+<title>DEATH GUN 3D V3</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;touch-action:none}
+  *{margin:0;padding:0;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}
   body{overflow:hidden;background:#000;font-family:Arial;color:white}
   canvas{position:fixed;top:0;left:0;width:100vw!important;height:100vh!important;display:block}
   #hud{position:fixed;top:10px;left:10px;z-index:10;font-size:16px;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:10px}
-  #mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;z-index:10;pointer-events:none;text-shadow:0 0 5px black}
-  #start{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
-  #start h1{font-size:36px;color:#ff3333}
+  #mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;z-index:10;pointer-events:none}
+  #start{position:fixed;inset:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+  #start h1{font-size:34px;color:#ff3333}
   button{padding:14px 28px;font-size:20px;background:#ff3333;color:white;border:none;border-radius:12px;margin-top:15px}
-  #joy{position:fixed;bottom:25px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.2);border:2px solid white;border-radius:50%;z-index:20;display:none}
+  #joy{position:fixed;bottom:30px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.6);border-radius:50%;z-index:20;display:none}
   #joyBtn{position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:35px;left:35px}
-  #atirar{position:fixed;bottom:35px;right:25px;width:90px;height:90px;background:#ff3333;border:3px solid white;border-radius:50%;z-index:20;display:none;font-size:35px;align-items:center;justify-content:center}
-  #pular{position:fixed;bottom:140px;right:30px;width:60px;height:60px;background:rgba(255,255,255,.3);border:2px solid white;border-radius:50%;z-index:20;display:none;align-items:center;justify-content:center;font-size:25px}
+  #atirar{position:fixed;bottom:40px;right:25px;width:85px;height:85px;background:#ff3333;border:3px solid white;border-radius:50%;z-index:20;display:none;font-size:30px;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div id="hud">🎯 <span id="pontos">0</span> | ❤️ <span id="vida">100</span> | 👾 <span id="restam">12</span></div>
+<div id="hud">🎯 <span id="pontos">0</span> | ❤️ <span id="vida">100</span> | 👾 <span id="restam">10</span></div>
 <div id="mira">+</div>
-
 <div id="start">
-  <h1>DEATH GUN 3D</h1>
-  <p style="margin:12px 0;line-height:1.5">No CELULAR:<br>🕹️ Joystick esquerdo = Andar<br>👆 Arrastar lado direito = Olhar<br>🔴 Botão vermelho = Atirar<br><br>No PC: W A S D + Mouse + Clique</p>
+  <h1>DEATH GUN 3D V3</h1>
+  <p style="margin:12px;line-height:1.6">🕹️ Esquerda = Andar<br>👆 Direita = Virar câmera<br>🔴 Botão = Atirar</p>
   <button onclick="iniciar()">▶ JOGAR</button>
 </div>
-
 <div id="joy"><div id="joyBtn"></div></div>
-<div id="atirar">🔴</div>
-<div id="pular">⬆️</div>
+<div id="atirar">🔥</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene,camera,renderer,pontos=0,vida=100;
+let scene,camera,renderer,pontos=0,vida=100,arma;
 let inimigos=[],teclas={},jogando=false;
 let yaw=0,pitch=0,joyX=0,joyY=0;
-let touchLookId=null,lastX=0,lastY=0,joyId=null;
+let lookId=null,lastX=0,lastY=0,joyId=null,tempo=0;
 
 function iniciar(){
   document.getElementById('start').style.display='none';
   document.getElementById('joy').style.display='block';
   document.getElementById('atirar').style.display='flex';
-  document.getElementById('pular').style.display='flex';
-  jogando=true;
-  criarMapa();
-  loop();
+  jogando=true; criarMapa(); loop();
 }
 function criarMapa(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x87ceeb);
   scene.fog=new THREE.Fog(0x87ceeb,10,90);
-  camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
   camera.position.set(0,1.7,10);
+  camera.rotation.order='YXZ';
+  scene.add(camera);
   renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
   document.body.appendChild(renderer.domElement);
   scene.add(new THREE.AmbientLight(0xffffff,0.9));
   let sol=new THREE.DirectionalLight(0xffffff,0.7); sol.position.set(10,20,10); scene.add(sol);
   let chao=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshLambertMaterial({color:0x3a7d44}));
   chao.rotation.x=-Math.PI/2; scene.add(chao);
-  for(let i=0;i<25;i++){
+  for(let i=0;i<20;i++){
     let h=Math.random()*4+1;
-    let caixa=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshLambertMaterial({color:Math.random()*0xffffff}));
-    caixa.position.set((Math.random()-0.5)*70,h/2,(Math.random()-0.5)*70); scene.add(caixa);
+    let c=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshLambertMaterial({color:Math.random()*0xffffff}));
+    c.position.set((Math.random()-0.5)*70,h/2,(Math.random()-0.5)*70); scene.add(c);
   }
-  for(let i=0;i<12;i++){
+  // ARMA 3D NA MÃO - presa na câmera!
+  arma=new THREE.Group();
+  let corpoArma=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.12,0.45),new THREE.MeshLambertMaterial({color:0x111111}));
+  let cano=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.25),new THREE.MeshLambertMaterial({color:0x333333}));
+  cano.position.set(0,0.04,-0.3);
+  let miraArma=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.06,0.02),new THREE.MeshLambertMaterial({color:0xff0000}));
+  miraArma.position.set(0,0.09,-0.15);
+  arma.add(corpoArma); arma.add(cano); arma.add(miraArma);
+  arma.position.set(0.28,-0.28,-0.5);
+  camera.add(arma);
+
+  for(let i=0;i<10;i++){
     let robo=new THREE.Group();
     let corpo=new THREE.Mesh(new THREE.BoxGeometry(1,1.5,1),new THREE.MeshLambertMaterial({color:0xff0000}));
     let cab=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),new THREE.MeshLambertMaterial({color:0x222222}));
@@ -78,19 +83,17 @@ function criarMapa(){
   }
   document.getElementById('restam').innerText=inimigos.length;
 }
-window.addEventListener('resize',()=>{ if(renderer){renderer.setSize(window.innerWidth,window.innerHeight); camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();}});
 
 // PC
-document.addEventListener('mousemove',e=>{ if(!jogando||!document.pointerLockElement) return; yaw-=e.movementX*0.002; pitch-=e.movementY*0.002; pitch=Math.max(-1.2,Math.min(1.2,pitch)); camera.rotation.set(pitch,yaw,0);});
+document.addEventListener('mousemove',e=>{ if(!jogando) return; yaw-=e.movementX*0.0022; pitch-=e.movementY*0.0022; pitch=Math.max(-1.2,Math.min(1.2,pitch)); });
 document.addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=1);
 document.addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=null);
-document.addEventListener('click',e=>{ if(e.target.closest('#atirar')||e.target.closest('#joy')||e.target.closest('button')) return; if(jogando && window.innerWidth>700) atirar(); });
 
-// CELULAR - Joystick
-let joy=document.getElementById('joy'), joyBtn=document.getElementById('joyBtn');
-joy.addEventListener('touchstart',e=>{ joyId=e.changedTouches[0].identifier; moverJoy(e); },{passive:false});
+// CELULAR - JOYSTICK (só lado esquerdo)
+let joy=document.getElementById('joy'),joyBtn=document.getElementById('joyBtn');
+joy.addEventListener('touchstart',e=>{ e.preventDefault(); joyId=e.changedTouches[0].identifier; moverJoy(e); },{passive:false});
 joy.addEventListener('touchmove',e=>{ e.preventDefault(); moverJoy(e); },{passive:false});
-joy.addEventListener('touchend',()=>{ joyX=0; joyY=0; joyBtn.style.top='35px'; joyBtn.style.left='35px'; });
+joy.addEventListener('touchend',()=>{ joyX=0; joyY=0; joyBtn.style.top='35px'; joyBtn.style.left='35px'; joyId=null; });
 function moverJoy(e){
   let t=[...e.changedTouches].find(x=>x.identifier===joyId); if(!t) return;
   let r=joy.getBoundingClientRect();
@@ -99,25 +102,34 @@ function moverJoy(e){
   joyBtn.style.left=(35+dx)+'px'; joyBtn.style.top=(35+dy)+'px';
   joyX=dx/35; joyY=dy/35;
 }
-// CELULAR - Olhar arrastando
+// CELULAR - VIRAR CÂMERA (só lado direito, sem joystick)
 document.addEventListener('touchstart',e=>{
-  let t=e.changedTouches[0];
-  if(t.clientX>window.innerWidth/2 && !e.target.closest('#atirar') && !e.target.closest('#joy') && !e.target.closest('#pular')){
-    touchLookId=t.identifier; lastX=t.clientX; lastY=t.clientY;
+  for(let t of e.changedTouches){
+    if(t.clientX>innerWidth*0.4 && lookId===null && t.target.id!=='atirar'){
+      lookId=t.identifier; lastX=t.clientX; lastY=t.clientY;
+    }
+  }
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  for(let t of e.changedTouches){
+    if(t.identifier===lookId){
+      e.preventDefault();
+      yaw-=(t.clientX-lastX)*0.004; // mais suave
+      pitch-=(t.clientY-lastY)*0.004;
+      pitch=Math.max(-1.2,Math.min(1.2,pitch));
+      lastX=t.clientX; lastY=t.clientY;
+    }
   }
 },{passive:false});
-document.addEventListener('touchmove',e=>{
-  let t=[...e.changedTouches].find(x=>x.identifier===touchLookId); if(!t) return;
-  yaw-=(t.clientX-lastX)*0.005; pitch-=(t.clientY-lastY)*0.005;
-  pitch=Math.max(-1.2,Math.min(1.2,pitch));
-  if(camera) camera.rotation.set(pitch,yaw,0);
-  lastX=t.clientX; lastY=t.clientY;
-},{passive:false});
-document.getElementById('atirar').addEventListener('touchstart',e=>{ e.preventDefault(); atirar(); });
-document.getElementById('pular').addEventListener('touchstart',e=>{ e.preventDefault(); if(camera) camera.position.y=3; setTimeout(()=>{if(camera) camera.position.y=1.7},250); });
+document.addEventListener('touchend',e=>{
+  for(let t of e.changedTouches){ if(t.identifier===lookId) lookId=null; }
+});
+document.getElementById('atirar').addEventListener('touchstart',e=>{ e.preventDefault(); atirar(); },{passive:false});
 
 function atirar(){
   if(!jogando) return;
+  // Recuo da arma
+  if(arma){ arma.position.z= -0.35; setTimeout(()=>{ if(arma) arma.position.z=-0.5; },80); }
   let ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(0,0),camera);
   let hits=ray.intersectObjects(inimigos,true);
   if(hits.length>0){
@@ -127,27 +139,33 @@ function atirar(){
       scene.remove(alvo); inimigos=inimigos.filter(x=>x!==alvo);
       pontos+=100; document.getElementById('pontos').innerText=pontos;
       document.getElementById('restam').innerText=inimigos.length;
-      if(inimigos.length===0){ alert('VOCÊ VENCEU! '+pontos+' pts!'); jogando=false; location.reload(); }
+      if(inimigos.length===0){ alert('VOCÊ VENCEU! '+pontos+' pts!'); location.reload(); }
     }
   }
 }
 function loop(){
-  requestAnimationFrame(loop);
-  if(!jogando) return;
-  let vel=0.12;
+  requestAnimationFrame(loop); if(!jogando) return;
+  tempo+=0.1;
+  camera.rotation.set(pitch,yaw,0);
+  // Arma balança quando anda
+  if(arma){
+    let andando = Math.abs(joyX)>0.1 || Math.abs(joyY)>0.1 || teclas['w'] || teclas['a'] || teclas['s'] || teclas['d'];
+    if(andando){ arma.position.y = -0.28 + Math.sin(tempo*2)*0.015; arma.position.x = 0.28 + Math.cos(tempo*2)*0.01; }
+    else { arma.position.y=-0.28; arma.position.x=0.28; }
+  }
   let mx=0,mz=0;
   if(teclas['w']) mz-=1; if(teclas['s']) mz+=1; if(teclas['a']) mx-=1; if(teclas['d']) mx+=1;
   mx+=joyX; mz+=joyY;
-  let frente=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation); frente.y=0; frente.normalize();
-  let lado=new THREE.Vector3(1,0,0).applyEuler(camera.rotation); lado.y=0; lado.normalize();
-  camera.position.addScaledVector(frente,-mz*vel);
-  camera.position.addScaledVector(lado,mx*vel);
+  let frente=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(0,yaw,0)); 
+  let lado=new THREE.Vector3(1,0,0).applyEuler(new THREE.Euler(0,yaw,0));
+  camera.position.addScaledVector(frente,-mz*0.12);
+  camera.position.addScaledVector(lado,mx*0.12);
   camera.position.x=Math.max(-48,Math.min(48,camera.position.x));
   camera.position.z=Math.max(-48,Math.min(48,camera.position.z));
   inimigos.forEach(r=>{
     let d=new THREE.Vector3().subVectors(camera.position,r.position); d.y=0;
     if(d.length()>1.6){ d.normalize(); r.position.addScaledVector(d,0.02); r.lookAt(camera.position.x,r.position.y,camera.position.z); }
-    else { vida-=0.15; document.getElementById('vida').innerText=Math.floor(vida); if(vida<=0){ alert('VOCÊ MORREU! '+pontos+' pts'); jogando=false; location.reload(); } }
+    else { vida-=0.15; document.getElementById('vida').innerText=Math.floor(vida); if(vida<=0){ alert('VOCÊ MORREU! '+pontos+' pts'); location.reload(); } }
   });
   renderer.render(scene,camera);
 }
